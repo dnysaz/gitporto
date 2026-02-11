@@ -1,0 +1,17 @@
+# --- SENSITIVE DATA ---
+.env
+
+# --- DATABASE ---
+*.db
+*.sqlite
+
+# --- PHP/SERVER ---
+error_log
+php_errors.log
+.phpunit.result.cache
+
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitPorto | Dev Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background: #000000; color: #e7e9ea; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-x: hidden; }
+        .hidden { display: none !important; }
+        
+        /* Sticky Sidebar with Independent Scroll */
+        @media (min-width: 768px) {
+            .sticky-sidebar { 
+                position: sticky; 
+                top: 0; 
+                height: 100vh; 
+                overflow-y: auto; 
+                scrollbar-width: none; /* Firefox */
+            }
+            .sticky-sidebar::-webkit-scrollbar { display: none; /* Chrome/Safari */ }
+        }
+
+        .border-gray { border-color: #2f3336; }
+        .edit-active { outline: 2px solid #1d9bf0; background: #161b22; border-radius: 4px; }
+        .edit-btn { background: #fff; color: #000; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: bold; border: none; z-index: 50; }
+        
+        #gh-chart img { filter: invert(1) hue-rotate(180deg) brightness(1.5); width: 100%; }
+        
+        .tweet-card { border-bottom: 1px solid #2f3336; transition: background 0.2s; cursor: pointer; }
+        .tweet-card:hover { background: rgba(255, 255, 255, 0.03); }
+        
+        #save-status { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1d9bf0; color: white; padding: 8px 20px; border-radius: 9999px; font-size: 13px; font-weight: bold; z-index: 100; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #2f3336; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div id="save-status" class="hidden tracking-widest  text-[10px]">● Syncing System...</div>
+
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row min-h-screen">
+        
+        <aside class="md:w-[35%] p-8 sticky-sidebar flex flex-col justify-start border-r border-gray bg-black">
+            <div class="relative mb-6 group w-fit">
+                <img id="avatar" class="w-32 h-32 md:w-36 md:h-36 rounded-full border-4 border-black object-cover shadow-2xl" src="" alt="">
+                <div id="edit-indicator" class="hidden absolute top-0 -right-2 bg-blue-500 text-[10px] px-2 py-1 rounded-full font-bold">VERIFIED</div>
+            </div>
+            
+            <div class="relative group w-full mb-1">
+                <h1 id="hero-title" class="text-3xl font-black text-white outline-none tracking-tighter"></h1>
+                <button onclick="app.enableEdit('hero-title')" class="edit-btn hidden absolute -right-4 top-0">Edit</button>
+            </div>
+            <p id="gh-user" class="text-gray-500 text-lg mb-6 mono font-bold"></p>
+            
+            <div class="relative group w-full mb-8">
+                <p id="hero-bio" class="text-[15px] leading-relaxed text-gray-300 outline-none  border-l-2 border-zinc-800 pl-4"></p>
+                <button onclick="app.enableEdit('hero-bio')" class="edit-btn hidden absolute -right-4 top-0">Edit</button>
+            </div>
+
+            <div class="space-y-4 mb-8 text-sm">
+                <div class="flex items-center text-gray-500 font-bold"><i class="fa-solid fa-location-dot w-6 text-red-500"></i><span id="gh-loc"></span></div>
+                <div class="flex items-center text-gray-500 font-bold"><i class="fa-solid fa-link w-6 text-blue-400"></i><a id="gh-link-url" target="_blank" class="text-blue-400 hover:underline">github.com/<span id="gh-link-text"></span></a></div>
+            </div>
+
+            <div class="flex gap-6 mb-10 text-sm">
+                <div class="flex gap-1"><span id="gh-following" class="font-black text-white">0</span><span class="text-gray-500">Following</span></div>
+                <div class="flex gap-1"><span id="gh-followers" class="font-black text-white">0</span><span class="text-gray-500">Followers</span></div>
+            </div>
+
+            <div class="mt-auto pt-10">
+                <button onclick="app.showLogin()" id="login-zone" class="w-full bg-white text-black py-4 rounded-full font-black text-xs  hover:bg-gray-200 transition">Manage Profile</button>
+            </div>
+        </aside>
+
+        <main class="md:w-[65%] flex flex-col bg-black">
+            <div class="p-4 sticky top-0 bg-black/80 backdrop-blur-xl border-b border-gray z-30">
+                <h2 class="text-xl font-black  tracking-tighter">My Feed</h2>
+            </div>
+
+            <section class="p-6 border-b border-gray bg-zinc-950/40">
+                <div id="gh-chart" class="rounded-xl border border-gray p-2 bg-black overflow-hidden"></div>
+            </section>
+
+            <div id="repo-list" class="flex flex-col"></div>
+
+            <div class="p-16 text-center border-b border-gray">
+                <div class="relative group inline-block mb-6">
+                    <h2 id="footer-text" class="text-2xl font-black text-white outline-none  "></h2>
+                    <button onclick="app.enableEdit('footer-text')" class="edit-btn hidden absolute -top-12 left-1/2 -translate-x-1/2">Edit</button>
+                </div>
+                <p class="text-gray-600 text-[12px]"> GitPorto #funproject by : <a href="https://dwrite.me/@ketut-dana" class="hover:underline text-blue-600">Ketut Dana</a> </p>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-project" class="hidden fixed inset-0 bg-black/95 z-[150] flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-[#0d1117] border border-[#30363d] w-full max-w-7xl max-h-[90vh] overflow-hidden rounded-2xl shadow-2xl relative flex flex-col">
+            
+            <div class="p-4 border-b border-[#30363d] flex justify-between items-center bg-[#161b22]">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-folder-open text-yellow-500 text-sm"></i>
+                    <span id="modal-title-path" class="text-xs font-mono text-gray-400 tracking-wider"></span>
+                </div>
+                <button onclick="app.closeProject()" class="text-gray-500 hover:text-white transition p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+    
+            <div class="flex flex-col md:flex-row overflow-hidden h-full">
+                <div class="md:w-[70%] p-6 md:p-12 overflow-y-auto border-r border-[#30363d] bg-black/20">
+                    <div class="mb-10">
+                        <h2 id="modal-title" class="text-3xl md:text-5xl font-black text-white mb-6 tracking-tighter  "></h2>
+                        <p id="modal-desc" class="text-base text-gray-400 leading-relaxed max-w-3xl"></p>
+                    </div>
+    
+                    <div class="mb-8">
+                        <p class="text-[10px] font-black text-blue-500 mb-4">Github Repository</p>
+                        <div class="bg-black/50 rounded-xl p-8 font-mono text-xs text-gray-400 border border-[#30363d] min-h-[200px]">
+                            <div id="modal-tree" class="space-y-2">
+                                </div>
+                        </div>
+                    </div>
+    
+                    <div class="flex flex-wrap gap-3">
+                        <div class="flex items-center gap-2 bg-blue-500/10 text-blue-400 text-[10px] font-black px-4 py-2 rounded-lg border border-blue-500/20 ">
+                            <i class="fa-solid fa-code-commit"></i> Full Source Sync
+                        </div>
+                        <div id="modal-license-tag" class="flex items-center gap-2 bg-green-500/10 text-green-400 text-[10px] font-black px-4 py-2 rounded-lg border border-green-500/20 ">
+                            <i class="fa-solid fa-shield-check"></i> 
+                        </div>
+                    </div>
+                </div>
+    
+                <div class="md:w-[30%] p-8 bg-[#0d1117] overflow-y-auto">
+                    <div class="space-y-8">
+                        <div>
+                            <p class="text-[10px] font-black text-gray-500  mb-5">System_Analytics</p>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-4 bg-[#161b22] border border-[#30363d] rounded-xl hover:border-yellow-500/50 transition">
+                                    <span class="text-xs font-bold text-gray-400"><i class="fa-solid fa-star text-yellow-500 mr-3"></i>Stars</span>
+                                    <span id="modal-stars" class="text-sm font-black text-white"></span>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-[#161b22] border border-[#30363d] rounded-xl hover:border-blue-500/50 transition">
+                                    <span class="text-xs font-bold text-gray-400"><i class="fa-solid fa-code-fork text-blue-500 mr-3"></i>Forks</span>
+                                    <span id="modal-forks" class="text-sm font-black text-white"></span>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-[#161b22] border border-[#30363d] rounded-xl hover:border-red-500/50 transition">
+                                    <span class="text-xs font-bold text-gray-400"><i class="fa-solid fa-circle-dot text-red-500 mr-3"></i>Open Issues</span>
+                                    <span id="modal-issues" class="text-sm font-black text-white"></span>
+                                </div>
+                            </div>
+                        </div>
+    
+                        <div>
+                            <p class="text-[10px] font-black text-gray-500  mb-5">Runtime_Environment</p>
+                            <div class="p-5 bg-black rounded-2xl border border-[#30363d] flex items-center gap-4">
+                                <div class="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center border border-blue-500/30">
+                                    <i class="fa-solid fa-microchip text-blue-500"></i>
+                                </div>
+                                <div>
+                                    <p id="modal-lang" class="text-sm font-black text-white  "></p>
+                                    <p id="modal-year" class="text-[10px] text-gray-500 font-bold"></p>
+                                </div>
+                            </div>
+                        </div>
+    
+                        <div class="pt-6 border-t border-[#30363d] space-y-3">
+                            <a id="modal-link" target="_blank" class="w-full bg-white text-black text-center py-4 rounded-xl font-black text-xs  tracking-widest hover:bg-blue-500 hover:text-white transition-all flex items-center justify-center gap-3">
+                                <i class="fa-brands fa-github text-base"></i> Explore Repository
+                            </a>
+                            <button id="btn-copy-clone" class="w-full bg-[#161b22] border border-[#30363d] text-gray-300 text-center py-4 rounded-xl font-black text-xs  tracking-widest hover:border-gray-500 transition-all flex items-center justify-center gap-3">
+                                <i class="fa-solid fa-terminal text-green-500"></i> Copy Clone Path
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-login" class="hidden fixed inset-0 bg-blue-600/10 backdrop-blur-xl z-[200] flex items-center justify-center p-6">
+        <div class="bg-black border border-zinc-800 p-10 rounded-[3rem] w-full max-w-sm text-center shadow-2xl">
+            <h3 class="text-2xl font-black mb-8 text-white  tracking-tighter ">Authentication</h3>
+            <input type="password" id="login-pass" placeholder="System Password" class="w-full bg-zinc-900 border border-zinc-800 p-4 rounded-2xl mb-6 text-white text-center focus:border-blue-500 outline-none font-bold">
+            <button onclick="app.verify()" class="w-full bg-white text-black py-4 rounded-full font-black text-xs  tracking-widest">Verify Identity</button>
+        </div>
+    </div>
+
+    <script src="user.js"></script>
+</body>
+</html>

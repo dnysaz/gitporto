@@ -1,0 +1,9 @@
+RewriteEngine On
+RewriteBase /
+
+# Jangan ganggu file asli yang ada (api.php, user.js, dll)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Arahkan sisanya ke user.html
+RewriteRule ^([^/]+)$ user.html?user=$1 [L,QSA]
